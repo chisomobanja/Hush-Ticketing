@@ -1,36 +1,47 @@
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
+from sqlalchemy.engine import URL
 from sqlalchemy.orm import sessionmaker, declarative_base
 
-load_dotenv()
+# Explicitly load .env from the project root (Hush-Ticketing/.env)
+ROOT_ENV = Path(__file__).resolve().parents[2] / ".env"
+load_dotenv(dotenv_path=ROOT_ENV)
+load_dotenv()  # Also check current directory as fallback
 
-DATABASE_URL = os.getenv("DATABASE_URL")
+database_url = os.getenv("DATABASE_URL")
 
-if not DATABASE_URL:
-    raise ValueError("DATABASE_URL is not set in the environment variables.")
+if not database_url:
+    db_user = os.getenv("DB_USER")
+    db_password = os.getenv("DB_PASSWORD")
+    db_host = os.getenv("DB_HOST")
+    if not all([db_user, db_password, db_host]):
+        raise ValueError(
+            "Set either DATABASE_URL or DB_USER, DB_PASSWORD, and DB_HOST in your .env file."
+        )
+    database_url = URL.create(
+        drivername="postgresql+psycopg",
+        username=db_user,
+        password=db_password,
+        host=db_host,
+        port=int(os.getenv("DB_PORT", 5432)),
+        database=os.getenv("DB_NAME", "postgres"),
+        query={"sslmode": "require"},
+    )
 
-# Create the SQLAlchemy engine with connection health checks
-engine = create_engine(DATABASE_URL, pool_pre_ping=True)
-
-# Session factory used by repositories/services
+engine = create_engine(database_url, pool_pre_ping=True)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
-# Base class for ORM models
 Base = declarative_base()
 
-
 def get_db():
-    """Yields a database session and ensures it closes after the request."""
     db = SessionLocal()
     try:
         yield db
     finally:
         db.close()
 
-
 def test_connection() -> bool:
-    """Quick helper to verify PostgreSQL connectivity."""
     with engine.connect() as conn:
         conn.execute(text("SELECT 1"))
     return True
