@@ -1,0 +1,46 @@
+"""Shared constants matching the PostgreSQL schema and SRS rules."""
+
+# Roles (user_role enum)
+ROLE_END_USER = "end_user"
+ROLE_AGENT = "agent"
+ROLE_ADMIN = "admin"
+ROLES = (ROLE_END_USER, ROLE_AGENT, ROLE_ADMIN)
+SUPPORT_ROLES = (ROLE_AGENT, ROLE_ADMIN)
+
+# Ticket priorities (ticket_priority enum)
+PRIORITY_LOW = "low"
+PRIORITY_MEDIUM = "medium"
+PRIORITY_HIGH = "high"
+PRIORITY_CRITICAL = "critical"
+PRIORITIES = (PRIORITY_LOW, PRIORITY_MEDIUM, PRIORITY_HIGH, PRIORITY_CRITICAL)
+DEFAULT_PRIORITY = PRIORITY_MEDIUM
+HIGH_PRIORITIES = (PRIORITY_HIGH, PRIORITY_CRITICAL)
+
+# Ticket statuses (ticket_status enum)
+STATUS_OPEN = "open"
+STATUS_IN_PROGRESS = "in_progress"
+STATUS_PENDING = "pending"
+STATUS_RESOLVED = "resolved"
+STATUS_CLOSED = "closed"
+STATUSES = (
+    STATUS_OPEN,
+    STATUS_IN_PROGRESS,
+    STATUS_PENDING,
+    STATUS_RESOLVED,
+    STATUS_CLOSED,
+)
+# Statuses considered "still open" for dashboards/SLA purposes.
+OPEN_STATUSES = (STATUS_OPEN, STATUS_IN_PROGRESS, STATUS_PENDING)
+
+# Field limits / pagination
+MAX_TICKET_TITLE_LENGTH = 200
+MAX_CATEGORY_NAME_LENGTH = 80
+MAX_NOTIFICATION_TITLE_LENGTH = 150
+MAX_FILE_NAME_LENGTH = 255
+MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024  # 10 MB per SRS
+DEFAULT_PAGE_SIZE = 20
+MAX_PAGE_SIZE = 100
+
+# Lifecycle windows (hours)
+REOPEN_WINDOW_HOURS = 48
+AUTO_CLOSE_AFTER_HOURS = 48
