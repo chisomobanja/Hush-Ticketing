@@ -52,12 +52,12 @@ requirements:
 
 | Module | Class | Responsibilities |
 |---|---|---|
-| `tickets.py` | `TicketService` | Create ticket (default priority medium, SLA `due_at`, initial history, notifications), list/search/filter with RBAC visibility, assign/claim/reassign, update priority/category, status workflow, resolve/close/reopen, satisfaction rating, auto-close of resolved tickets after 48h |
+| `tickets.py` | `TicketService` | Create ticket (default priority medium, SLA `due_at`, initial history, notifications), list/search/filter with RBAC visibility, assign/claim/reassign, update priority/category, status workflow, resolve/close/reopen, requester resolution confirmation, permission-aware available actions, satisfaction rating, auto-close of resolved tickets after 48h |
 | `comments.py` | `CommentService` | Public comments and internal notes, first-response tracking, visibility filtering, notifications, optional attachments |
 | `attachments.py` | `AttachmentService` | File metadata validation (allowed extension/MIME pairs, 10 MB max, safe file names), permission checks, internal-comment attachment hiding. Actual file storage is outside this layer |
 | `notifications.py` | `NotificationService` | Create notifications, list (unread filter), mark one/all read, unread count |
 | `history.py` | `HistoryService` | Append-only audit logging + paginated listing |
-| `lifecycle.py` | pure functions | Single source of truth for status transitions: `ALLOWED_TRANSITIONS`, `available_transitions()`, `can_transition()`, `validate_transition()`, `is_terminal()`, `next_status_after_reopen()` |
+| `lifecycle.py` | pure functions | Single source of truth for status transitions and action ids: `ALLOWED_TRANSITIONS`, `TRANSITION_ACTIONS`, `available_transitions()`, `available_status_actions()`, `action_for_transition()`, `can_transition()`, `validate_transition()`, `is_terminal()`, `next_status_after_reopen()` |
 | `sla.py` | `SlaService` | SLA policy lookup, `due_at` and first-response deadline calculation, breach checks, reopen-window helpers |
 | `catalog.py` | `CategoryService`, `SlaPolicyService` | Admin category management and SLA policy upserts |
 | `users.py` | `UserService` | Admin user listing, role changes, activation (with self-lockout guards). Login/passwords are out of scope |
@@ -76,9 +76,14 @@ requirements:
   `resolved → closed`, `resolved → in_progress/open` via `reopen_ticket()`
   within 48 hours of `resolved_at`. `closed` is terminal.
   Claiming/assigning an `open` ticket moves it to `in_progress`.
+  The requester can close a `resolved` ticket with
+  `confirm_resolution(actor, ticket_id)` (also guarded by
+  `can_confirm_resolution(actor, ticket_id)`).
   Controllers can ask the service for allowed UI actions with
-  `get_available_transitions(actor, ticket_id)` and
-  `can_reopen_ticket(actor, ticket_id, now=...)`.
+  `get_available_transitions(actor, ticket_id)`,
+  `get_available_actions(actor, ticket_id, now=...)` (returns action ids such as
+  `start`, `mark_pending`, `resume`, `resolve`, `close`, `reopen`,
+  `confirm_resolution`), and `can_reopen_ticket(actor, ticket_id, now=...)`.
 - **First response:** set only on the first public (non-internal) comment by
   an agent/admin.
 - **SLA:** `due_at = created_at + resolution_minutes` for the ticket priority;
@@ -88,9 +93,12 @@ requirements:
   only within 48h of `resolved_at`; clears `resolved_at`/`closed_at` and sets
   status to `in_progress` if assigned, otherwise `open`.
 - **Auto-close:** `auto_close_resolved_tickets(system_actor_id)` closes tickets
-  resolved for ≥48h. `system_actor_id` is required because
-  `ticket_history.changed_by` is `NOT NULL` — pass a configured system/admin
-  user id from the scheduled job.
+  resolved for ≥48h. `system_actor_id` is required and must reference an
+  existing user because `ticket_history.changed_by` is `NOT NULL` — pass a
+  configured system/admin user id from the scheduled job.
+- **Resolution confirmation:** only the ticket requester can call
+  `confirm_resolution()` on a `resolved` ticket; it moves the ticket to
+  `closed`, logs history, and notifies the assignee or support queue.
 - **Rating:** requester only, closed tickets only, integer 1–5, once.
 - **Comments/attachments:** blocked on closed tickets.
 - **Notifications:** ticket created (requester + active support staff),

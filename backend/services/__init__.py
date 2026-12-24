@@ -46,7 +46,17 @@ from .errors import (
 )
 from .history import HistoryService
 from .lifecycle import (
+    ACTION_CLOSE,
+    ACTION_CONFIRM_RESOLUTION,
+    ACTION_MARK_PENDING,
+    ACTION_REOPEN,
+    ACTION_RESOLVE,
+    ACTION_RESUME,
+    ACTION_START,
     ALLOWED_TRANSITIONS,
+    TRANSITION_ACTIONS,
+    action_for_transition,
+    available_status_actions,
     available_transitions,
     can_transition,
     is_terminal,
@@ -66,6 +76,13 @@ from .tickets import TicketService
 from .users import UserService
 
 __all__ = [
+    "ACTION_CLOSE",
+    "ACTION_CONFIRM_RESOLUTION",
+    "ACTION_MARK_PENDING",
+    "ACTION_REOPEN",
+    "ACTION_RESOLVE",
+    "ACTION_RESUME",
+    "ACTION_START",
     "AdminReport",
     "AgentDashboard",
     "AgentResolutionRow",
@@ -73,6 +90,8 @@ __all__ = [
     "AttachmentInput",
     "AttachmentService",
     "AUTO_CLOSE_AFTER_HOURS",
+    "action_for_transition",
+    "available_status_actions",
     "available_transitions",
     "can_transition",
     "Category",
@@ -104,6 +123,7 @@ __all__ = [
     "SlaPolicyService",
     "SlaService",
     "STATUSES",
+    "TRANSITION_ACTIONS",
     "Ticket",
     "TicketAttachment",
     "TicketComment",
