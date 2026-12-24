@@ -1,4 +1,4 @@
-"""Business-logic layer for the IT Support Ticketing System.
+﻿"""Business-logic layer for the IT Support Ticketing System.
 
 Controllers should import services from here (or their specific modules) and
 inject a RepositoryBundle backed by a single database session.
@@ -73,7 +73,6 @@ from .reports import (
 )
 from .sla import SlaService
 from .tickets import TicketService
-from .users import UserService
 
 __all__ = [
     "ACTION_CLOSE",
@@ -132,7 +131,6 @@ __all__ = [
     "TicketService",
     "TimeMetrics",
     "User",
-    "UserService",
     "ValidationError",
     "validate_attachment_input",
     "validate_transition",
