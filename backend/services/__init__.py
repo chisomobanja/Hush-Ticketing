@@ -45,6 +45,24 @@ from .errors import (
     ValidationError,
 )
 from .history import HistoryService
+from .lifecycle import (
+    ACTION_CLOSE,
+    ACTION_CONFIRM_RESOLUTION,
+    ACTION_MARK_PENDING,
+    ACTION_REOPEN,
+    ACTION_RESOLVE,
+    ACTION_RESUME,
+    ACTION_START,
+    ALLOWED_TRANSITIONS,
+    TRANSITION_ACTIONS,
+    action_for_transition,
+    available_status_actions,
+    available_transitions,
+    can_transition,
+    is_terminal,
+    next_status_after_reopen,
+    validate_transition,
+)
 from .notifications import NotificationService
 from .reports import (
     AdminReport,
@@ -57,12 +75,24 @@ from .sla import SlaService
 from .tickets import TicketService
 
 __all__ = [
+    "ACTION_CLOSE",
+    "ACTION_CONFIRM_RESOLUTION",
+    "ACTION_MARK_PENDING",
+    "ACTION_REOPEN",
+    "ACTION_RESOLVE",
+    "ACTION_RESUME",
+    "ACTION_START",
     "AdminReport",
     "AgentDashboard",
     "AgentResolutionRow",
+    "ALLOWED_TRANSITIONS",
     "AttachmentInput",
     "AttachmentService",
     "AUTO_CLOSE_AFTER_HOURS",
+    "action_for_transition",
+    "available_status_actions",
+    "available_transitions",
+    "can_transition",
     "Category",
     "CategoryService",
     "CategoryVolumeRow",
@@ -73,6 +103,8 @@ __all__ = [
     "EndUserDashboard",
     "HistoryService",
     "InvalidTransition",
+    "is_terminal",
+    "next_status_after_reopen",
     "Notification",
     "NotificationService",
     "NotFoundError",
@@ -90,6 +122,7 @@ __all__ = [
     "SlaPolicyService",
     "SlaService",
     "STATUSES",
+    "TRANSITION_ACTIONS",
     "Ticket",
     "TicketAttachment",
     "TicketComment",
@@ -99,6 +132,7 @@ __all__ = [
     "TimeMetrics",
     "User",
     "ValidationError",
-    "admin_report_csv",
     "validate_attachment_input",
+    "validate_transition",
+    "admin_report_csv",
 ]
