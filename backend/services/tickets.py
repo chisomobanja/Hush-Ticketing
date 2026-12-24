@@ -37,10 +37,16 @@ from .errors import (
     ValidationError,
 )
 from .history import HistoryService
+from .lifecycle import (
+    available_transitions,
+    next_status_after_reopen,
+    validate_transition,
+)
 from .notifications import NotificationService
 from .permissions import (
     ensure_active,
     is_agent,
+    is_support,
     require_known_role,
     require_support,
     require_view_ticket,
@@ -390,8 +396,6 @@ class TicketService:
             return ticket
 
         old = ticket.status
-        if old == STATUS_CLOSED:
-            raise InvalidTransition("Closed tickets cannot change status")
         if (
             old == STATUS_OPEN
             and target == STATUS_IN_PROGRESS
@@ -407,17 +411,7 @@ class TicketService:
             raise InvalidTransition(
                 "Use reopen_ticket() to reopen a resolved ticket"
             )
-
-        allowed = {
-            STATUS_OPEN: {STATUS_IN_PROGRESS},
-            STATUS_IN_PROGRESS: {STATUS_PENDING, STATUS_RESOLVED},
-            STATUS_PENDING: {STATUS_IN_PROGRESS, STATUS_RESOLVED},
-            STATUS_RESOLVED: {STATUS_CLOSED},
-        }
-        if target not in allowed.get(old, set()):
-            raise InvalidTransition(
-                f"Cannot change ticket status from '{old}' to '{target}'"
-            )
+        validate_transition(old, target)
 
         at = resolve_now(now)
         ticket.status = target
@@ -434,6 +428,45 @@ class TicketService:
         )
         self._notify_status_changed(actor, ticket, old, target, at)
         return ticket
+
+    def get_available_transitions(
+        self,
+        actor,
+        ticket_id: UUID,
+        *,
+        now: datetime | None = None,
+    ) -> list[str]:
+        """Statuses the actor can set via update_status() right now.
+
+        Reopening a resolved ticket is a separate action; use
+        can_reopen_ticket() for that.
+        """
+        actor = require_known_role(actor)
+        ticket = self._get_ticket(ticket_id)
+        require_view_ticket(actor, ticket)
+        if not is_support(actor):
+            return []
+        if ticket.status == STATUS_OPEN:
+            return (
+                [STATUS_IN_PROGRESS]
+                if ticket.assigned_agent_id is not None
+                else []
+            )
+        return list(available_transitions(ticket.status))
+
+    def can_reopen_ticket(
+        self,
+        actor,
+        ticket_id: UUID,
+        *,
+        now: datetime | None = None,
+    ) -> bool:
+        actor = require_known_role(actor)
+        ticket = self._get_ticket(ticket_id)
+        require_view_ticket(actor, ticket)
+        if ticket.status != STATUS_RESOLVED:
+            return False
+        return is_within_reopen_window(ticket, resolve_now(now))
 
     def resolve_ticket(
         self, actor, ticket_id: UUID, *, now: datetime | None = None
@@ -460,10 +493,8 @@ class TicketService:
             raise ConflictError("The reopen window has expired")
 
         old = ticket.status
-        new_status = (
-            STATUS_IN_PROGRESS
-            if ticket.assigned_agent_id is not None
-            else STATUS_OPEN
+        new_status = next_status_after_reopen(
+            ticket.assigned_agent_id is not None
         )
         ticket.status = new_status
         ticket.resolved_at = None

@@ -57,6 +57,7 @@ requirements:
 | `attachments.py` | `AttachmentService` | File metadata validation (allowed extension/MIME pairs, 10 MB max, safe file names), permission checks, internal-comment attachment hiding. Actual file storage is outside this layer |
 | `notifications.py` | `NotificationService` | Create notifications, list (unread filter), mark one/all read, unread count |
 | `history.py` | `HistoryService` | Append-only audit logging + paginated listing |
+| `lifecycle.py` | pure functions | Single source of truth for status transitions: `ALLOWED_TRANSITIONS`, `available_transitions()`, `can_transition()`, `validate_transition()`, `is_terminal()`, `next_status_after_reopen()` |
 | `sla.py` | `SlaService` | SLA policy lookup, `due_at` and first-response deadline calculation, breach checks, reopen-window helpers |
 | `catalog.py` | `CategoryService`, `SlaPolicyService` | Admin category management and SLA policy upserts |
 | `users.py` | `UserService` | Admin user listing, role changes, activation (with self-lockout guards). Login/passwords are out of scope |
@@ -75,6 +76,9 @@ requirements:
   `resolved → closed`, `resolved → in_progress/open` via `reopen_ticket()`
   within 48 hours of `resolved_at`. `closed` is terminal.
   Claiming/assigning an `open` ticket moves it to `in_progress`.
+  Controllers can ask the service for allowed UI actions with
+  `get_available_transitions(actor, ticket_id)` and
+  `can_reopen_ticket(actor, ticket_id, now=...)`.
 - **First response:** set only on the first public (non-internal) comment by
   an agent/admin.
 - **SLA:** `due_at = created_at + resolution_minutes` for the ticket priority;

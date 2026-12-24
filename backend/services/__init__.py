@@ -29,7 +29,6 @@ from .entities import (
     Category,
     Notification,
     SlaPolicy,
-    SendBack,   
     Ticket,
     TicketAttachment,
     TicketComment,
@@ -46,6 +45,14 @@ from .errors import (
     ValidationError,
 )
 from .history import HistoryService
+from .lifecycle import (
+    ALLOWED_TRANSITIONS,
+    available_transitions,
+    can_transition,
+    is_terminal,
+    next_status_after_reopen,
+    validate_transition,
+)
 from .notifications import NotificationService
 from .reports import (
     AdminReport,
@@ -62,9 +69,12 @@ __all__ = [
     "AdminReport",
     "AgentDashboard",
     "AgentResolutionRow",
+    "ALLOWED_TRANSITIONS",
     "AttachmentInput",
     "AttachmentService",
     "AUTO_CLOSE_AFTER_HOURS",
+    "available_transitions",
+    "can_transition",
     "Category",
     "CategoryService",
     "CategoryVolumeRow",
@@ -75,6 +85,8 @@ __all__ = [
     "EndUserDashboard",
     "HistoryService",
     "InvalidTransition",
+    "is_terminal",
+    "next_status_after_reopen",
     "Notification",
     "NotificationService",
     "NotFoundError",
@@ -102,6 +114,7 @@ __all__ = [
     "User",
     "UserService",
     "ValidationError",
-    "admin_report_csv",
     "validate_attachment_input",
+    "validate_transition",
+    "admin_report_csv",
 ]
