@@ -14,6 +14,7 @@ from .attachments import (
 )
 from .constants import (
     DEFAULT_PRIORITY,
+    OPEN_STATUSES,
     PRIORITIES,
     ROLE_ADMIN,
     ROLE_AGENT,
@@ -189,6 +190,8 @@ class TicketService:
         priority: str | None = None,
         category_id: int | None = None,
         assigned_agent_id: UUID | None = None,
+        unassigned_only: bool = False,
+        overdue_only: bool = False,
         date_from: datetime | None = None,
         date_to: datetime | None = None,
         page: int = 1,
@@ -200,6 +203,12 @@ class TicketService:
         statuses = None
         if status is not None:
             statuses = (normalize_choice(status, STATUSES, "status"),)
+        if overdue_only:
+            statuses = (
+                OPEN_STATUSES
+                if statuses is None
+                else tuple(item for item in statuses if item in OPEN_STATUSES)
+            )
         priorities = None
         if priority is not None:
             priorities = (normalize_choice(priority, PRIORITIES, "priority"),)
@@ -219,6 +228,8 @@ class TicketService:
             priorities=priorities,
             category_id=category_id,
             assigned_agent_id=assigned_agent_id,
+            unassigned=True if unassigned_only else None,
+            due_before=resolve_now() if overdue_only else None,
             date_from=from_dt,
             date_to=to_dt,
         )

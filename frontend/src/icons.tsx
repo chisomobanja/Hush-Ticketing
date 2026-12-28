@@ -27,9 +27,11 @@ function Icon({ size = 16, className, children }: IconProps & { children: ReactN
 export function BrandMark({ size = 26 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <rect x="2.5" y="3" width="10.5" height="26" rx="3.2" fill="#1f2633" />
-      <rect x="19" y="3" width="10.5" height="26" rx="3.2" fill="#f58220" />
-      <rect x="11" y="12.5" width="10" height="7" rx="1.2" fill="#1f2633" />
+      <rect x="2" y="2" width="28" height="28" rx="5" fill="#5bbd43" />
+      <path d="M10 28V14m6 14V18m6 10V10" stroke="#24433b" strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="10" cy="12" r="2.7" fill="#24433b" />
+      <circle cx="16" cy="16" r="2.7" fill="#24433b" />
+      <circle cx="22" cy="8" r="2.7" fill="#24433b" />
     </svg>
   )
 }

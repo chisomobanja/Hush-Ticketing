@@ -10,9 +10,10 @@ class UserRepository:
             db.execute(
                 text(
                     """
-                    SELECT id, full_name, email, password_hash, role, department, is_active
+                    SELECT id, full_name, email, password_hash,
+                           role::text AS role, department, is_active
                     FROM users
-                    WHERE LOWER(email) = LOWER(:email)
+                    WHERE LOWER(email) = LOWER(CAST(:email AS text))
                     LIMIT 1;
                     """
                 ),
@@ -29,9 +30,10 @@ class UserRepository:
             db.execute(
                 text(
                     """
-                    SELECT id, full_name, email, role, department, is_active, created_at
+                    SELECT id, full_name, email, role::text AS role,
+                           department, is_active, created_at
                     FROM users
-                    WHERE id = :user_id
+                    WHERE id = CAST(:user_id AS uuid)
                     LIMIT 1;
                     """
                 ),
@@ -56,8 +58,12 @@ class UserRepository:
                 text(
                     """
                     INSERT INTO users (full_name, email, password_hash, role, department)
-                    VALUES (:full_name, :email, :password_hash, :role, :department)
-                    RETURNING id, full_name, email, role, department, is_active, created_at;
+                    VALUES (
+                        :full_name, :email, :password_hash,
+                        CAST(:role AS user_role), :department
+                    )
+                    RETURNING id, full_name, email, role::text AS role,
+                              department, is_active, created_at;
                     """
                 ),
                 {

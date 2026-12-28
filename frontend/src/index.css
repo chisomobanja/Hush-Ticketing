@@ -1,21 +1,21 @@
 :root {
-  --bg: #f4f5f7;
+  --bg: #f4f7f3;
   --surface: #ffffff;
   --surface-muted: #f8f9fb;
-  --border: #e7e9ee;
-  --border-strong: #d9dde4;
-  --text: #1f2633;
-  --text-soft: #3f4756;
+  --border: #e3e9e1;
+  --border-strong: #d2ddd0;
+  --text: #1c302b;
+  --text-soft: #40524c;
   --muted: #8a92a1;
-  --primary: #f58220;
-  --primary-hover: #e37212;
-  --primary-soft: #fff5ec;
-  --primary-border: #f6c79e;
-  --accent-green: #2ec4a6;
+  --primary: #2f7b32;
+  --primary-hover: #246529;
+  --primary-soft: #edf7ea;
+  --primary-border: #c5dfbd;
+  --accent-green: #5bbd43;
   --danger: #e5484d;
   --danger-soft: #fef1f1;
-  --success: #1f9d6b;
-  --success-soft: #eafaf3;
+  --success: #2f7b32;
+  --success-soft: #edf7ea;
   --warning: #c2711a;
   --warning-soft: #fff6e8;
   --info: #3b6fd8;
@@ -190,7 +190,7 @@ textarea {
 }
 
 .topbar {
-  min-height: 60px;
+  min-height: 82px;
   background: #fff;
   border-bottom: 1px solid var(--border);
   display: flex;
@@ -216,18 +216,15 @@ textarea {
   text-decoration: none;
 }
 
-.brand-lockup {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
+.brand-logo {
+  display: block;
+  height: auto;
+  object-fit: contain;
 }
 
-.brand-name {
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: var(--text);
-  line-height: 1;
+.topbar-logo {
+  width: 132px;
+  max-height: 74px;
 }
 
 .topbar-nav {
@@ -337,7 +334,7 @@ textarea {
 .topbar-avatar:hover {
   border-color: var(--primary-border);
   background: var(--primary-soft);
-  color: #c9620d;
+  color: #245f2a;
 }
 
 .user-menu {
@@ -366,7 +363,7 @@ textarea {
   flex: 0 0 34px;
   border-radius: 50%;
   background: var(--primary-soft);
-  color: #c9620d;
+  color: #245f2a;
   display: grid;
   place-items: center;
   font-size: 12px;
@@ -424,7 +421,7 @@ textarea {
 
 .user-menu-item:hover {
   background: var(--primary-soft);
-  color: #c9620d;
+  color: #245f2a;
 }
 
 /* ---------- Toolbar ---------- */
@@ -495,7 +492,7 @@ textarea {
 .tool-icon:hover {
   border-color: var(--primary-border);
   background: var(--primary-soft);
-  color: #c9620d;
+  color: #245f2a;
   text-decoration: none;
 }
 
@@ -526,9 +523,9 @@ textarea {
   text-decoration: none;
 }
 
-.view-icon.tone-orange {
-  background: #fff0e2;
-  color: #d96b0f;
+.view-icon.tone-brand {
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 
 .view-icon.tone-blue {
@@ -542,8 +539,8 @@ textarea {
 }
 
 .view-icon.tone-green {
-  background: #e6f8f3;
-  color: #1f9d6b;
+  background: var(--success-soft);
+  color: var(--success);
 }
 
 .view-badge {
@@ -583,7 +580,7 @@ textarea {
 .last-view:hover {
   border-color: var(--primary-border);
   background: var(--primary-soft);
-  color: #c9620d;
+  color: #245f2a;
   text-decoration: none;
 }
 
@@ -618,7 +615,7 @@ textarea {
 
 .toolbar-search:focus-within {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(245, 130, 32, 0.12);
+  box-shadow: 0 0 0 3px rgba(47, 123, 50, 0.12);
 }
 
 .toolbar-search input {
@@ -765,7 +762,7 @@ textarea {
 .btn-primary {
   background: var(--primary);
   color: #fff;
-  box-shadow: 0 1px 2px rgba(245, 130, 32, 0.25);
+  box-shadow: 0 1px 2px rgba(47, 123, 50, 0.25);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -774,12 +771,12 @@ textarea {
 
 .btn-secondary {
   background: var(--primary-soft);
-  color: #b85a0d;
+  color: #245f2a;
   border-color: var(--primary-border);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: #ffe9d8;
+  background: #deefda;
 }
 
 .btn-ghost {
@@ -807,7 +804,7 @@ textarea {
   background: none;
   border: none;
   padding: 0;
-  color: #b85a0d;
+  color: #245f2a;
   font: inherit;
   font-size: 12.5px;
   font-weight: 600;
@@ -867,7 +864,7 @@ input:focus,
 select:focus,
 textarea:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(245, 130, 32, 0.14);
+  box-shadow: 0 0 0 3px rgba(47, 123, 50, 0.14);
 }
 
 textarea {
@@ -999,13 +996,13 @@ input[type='checkbox'] {
 }
 
 .badge.status-open {
-  background: var(--info-soft);
-  color: var(--info);
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 
 .badge.status-in_progress {
-  background: #fff4e5;
-  color: #b85a0d;
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 
 .badge.status-pending {
@@ -1024,8 +1021,8 @@ input[type='checkbox'] {
 }
 
 .badge.priority-low {
-  background: #eafaf3;
-  color: #1f9d6b;
+  background: var(--success-soft);
+  color: var(--success);
 }
 
 .badge.priority-medium {
@@ -1317,10 +1314,10 @@ input[type='checkbox'] {
 }
 
 .pill-tab.active {
-  background: #fff6ee;
+  background: var(--primary-soft);
   border-color: var(--primary);
   color: var(--primary);
-  box-shadow: 0 1px 2px rgba(245, 130, 32, 0.08);
+  box-shadow: 0 1px 2px rgba(47, 123, 50, 0.08);
 }
 
 .dash-grid {
@@ -1494,7 +1491,7 @@ input[type='checkbox'] {
 .kebab-menu a:hover,
 .kebab-menu button:hover {
   background: var(--primary-soft);
-  color: #b85a0d;
+  color: #245f2a;
   text-decoration: none;
 }
 
@@ -1860,8 +1857,8 @@ input[type='checkbox'] {
 }
 
 .side-avatar.online {
-  background: #fff0e2;
-  color: #c9620d;
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 
 .side-avatar.online::after {
@@ -1956,7 +1953,7 @@ input[type='checkbox'] {
   display: grid;
   place-items: center;
   padding: 28px 16px;
-  background: radial-gradient(circle at 50% 0%, #fff7f0 0%, var(--bg) 55%);
+  background: radial-gradient(circle at 50% 0%, #f0f8ee 0%, var(--bg) 55%);
 }
 
 .auth-box {
@@ -1976,8 +1973,11 @@ input[type='checkbox'] {
   gap: 6px;
 }
 
-.auth-brand .brand-name {
-  font-size: 24px;
+.auth-logo {
+  width: 196px;
+  max-width: min(196px, 62vw);
+  margin-bottom: 2px;
+  mix-blend-mode: multiply;
 }
 
 .auth-brand h1 {
@@ -2207,7 +2207,7 @@ input[type='checkbox'] {
   border-radius: 6px;
   border: 1px solid var(--primary-border);
   background: #fff;
-  color: #b85a0d;
+  color: #245f2a;
   font-size: 11.5px;
   font-weight: 550;
   text-decoration: none;
@@ -2494,8 +2494,13 @@ input[type='checkbox'] {
 
 @media (max-width: 680px) {
   .topbar {
-    min-height: 54px;
+    min-height: 62px;
     gap: 12px;
+  }
+
+  .topbar-logo {
+    width: 98px;
+    max-height: 55px;
   }
 
   .topbar-nav {
@@ -2570,10 +2575,6 @@ input[type='checkbox'] {
 }
 
 @media (max-width: 480px) {
-  .brand-name {
-    display: none;
-  }
-
   .pill-tab {
     height: 29px;
     padding: 0 11px;

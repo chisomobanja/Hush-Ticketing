@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { rememberTicket } from '../recentViews'
@@ -22,6 +23,14 @@ interface HashFilters {
   status: string
   priority: string
   categoryId: string
+  unassignedOnly: boolean
+  overdueOnly: boolean
+}
+
+interface SavedTicketView {
+  id: string
+  name: string
+  filters: HashFilters
 }
 
 function readFiltersFromHash(): HashFilters {
@@ -38,6 +47,29 @@ function readFiltersFromHash(): HashFilters {
     status: STATUS_OPTIONS.includes(statusValue) ? statusValue : '',
     priority: PRIORITY_OPTIONS.includes(priorityValue) ? priorityValue : '',
     categoryId,
+    unassignedOnly: params.get('unassigned_only') === 'true',
+    overdueOnly: params.get('overdue_only') === 'true',
+  }
+}
+
+function readSavedViews(key: string): SavedTicketView[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(key) ?? '[]')
+    return Array.isArray(parsed)
+      ? parsed.filter(
+          (view): view is SavedTicketView =>
+            Boolean(
+              view &&
+                typeof view === 'object' &&
+                typeof (view as SavedTicketView).id === 'string' &&
+                typeof (view as SavedTicketView).name === 'string' &&
+                (view as SavedTicketView).filters &&
+                typeof (view as SavedTicketView).filters === 'object',
+            ),
+        )
+      : []
+  } catch {
+    return []
   }
 }
 
@@ -50,6 +82,13 @@ export function TicketsPage() {
   const [status, setStatus] = useState(() => readFiltersFromHash().status)
   const [priority, setPriority] = useState(() => readFiltersFromHash().priority)
   const [categoryId, setCategoryId] = useState(() => readFiltersFromHash().categoryId)
+  const [unassignedOnly, setUnassignedOnly] = useState(() => readFiltersFromHash().unassignedOnly)
+  const [overdueOnly, setOverdueOnly] = useState(() => readFiltersFromHash().overdueOnly)
+  const savedStorageKey = `hush_saved_ticket_views:${user?.id ?? 'guest'}`
+  const [savedViews, setSavedViews] = useState<SavedTicketView[]>(() => readSavedViews(savedStorageKey))
+  const [savedSelection, setSavedSelection] = useState('')
+  const [saveName, setSaveName] = useState('')
+  const [viewNotice, setViewNotice] = useState('')
   const [page, setPage] = useState(1)
   const [data, setData] = useState<Page<Ticket> | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -71,11 +110,34 @@ export function TicketsPage() {
       setStatus(next.status)
       setPriority(next.priority)
       setCategoryId(next.categoryId)
+      setUnassignedOnly(next.unassignedOnly)
+      setOverdueOnly(next.overdueOnly)
       setPage(1)
     }
     window.addEventListener('hashchange', applyHashFilters)
     return () => window.removeEventListener('hashchange', applyHashFilters)
   }, [])
+
+  useEffect(() => {
+    setSavedViews(readSavedViews(savedStorageKey))
+    setSavedSelection('')
+  }, [savedStorageKey])
+
+  useEffect(() => {
+    const params = new URLSearchParams()
+    if (debouncedSearch) params.set('search', debouncedSearch)
+    if (status) params.set('status', status)
+    if (priority) params.set('priority', priority)
+    if (categoryId) params.set('category_id', categoryId)
+    if (unassignedOnly) params.set('unassigned_only', 'true')
+    if (overdueOnly) params.set('overdue_only', 'true')
+    const route = params.size > 0 ? `#/tickets?${params.toString()}` : '#/tickets'
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${window.location.pathname}${window.location.search}${route}`,
+    )
+  }, [debouncedSearch, status, priority, categoryId, unassignedOnly, overdueOnly])
 
   useEffect(() => {
     api
@@ -94,6 +156,8 @@ export function TicketsPage() {
     if (status) params.set('status', status)
     if (priority) params.set('priority', priority)
     if (categoryId) params.set('category_id', categoryId)
+    if (unassignedOnly) params.set('unassigned_only', 'true')
+    if (overdueOnly) params.set('overdue_only', 'true')
     try {
       const result = await api.get<Page<Ticket>>(`/api/tickets?${params.toString()}`)
       setData(result)
@@ -102,7 +166,7 @@ export function TicketsPage() {
     } finally {
       setLoading(false)
     }
-  }, [page, debouncedSearch, status, priority, categoryId])
+  }, [page, debouncedSearch, status, priority, categoryId, unassignedOnly, overdueOnly])
 
   useEffect(() => {
     void load()
@@ -120,10 +184,84 @@ export function TicketsPage() {
     setStatus('')
     setPriority('')
     setCategoryId('')
+    setUnassignedOnly(false)
+    setOverdueOnly(false)
     setPage(1)
   }
 
-  const hasFilters = Boolean(search || status || priority || categoryId)
+  const hasFilters = Boolean(search || status || priority || categoryId || unassignedOnly || overdueOnly)
+
+  const currentFilters: HashFilters = {
+    search: debouncedSearch,
+    status,
+    priority,
+    categoryId,
+    unassignedOnly,
+    overdueOnly,
+  }
+
+  const saveCurrentView = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const name = saveName.trim()
+    if (!name) return
+    const next = [
+      { id: crypto.randomUUID(), name, filters: currentFilters },
+      ...savedViews.filter((view) => view.name.toLowerCase() !== name.toLowerCase()),
+    ].slice(0, 12)
+    setSavedViews(next)
+    setSavedSelection(next[0].id)
+    setSaveName('')
+    setViewNotice(`Saved “${name}”.`)
+    try {
+      localStorage.setItem(savedStorageKey, JSON.stringify(next))
+    } catch {
+      setViewNotice('This view is available until you close the app, but could not be saved on this device.')
+    }
+  }
+
+  const loadSavedView = (id: string) => {
+    setSavedSelection(id)
+    const selected = savedViews.find((view) => view.id === id)
+    if (!selected) return
+    setSearch(selected.filters.search)
+    setDebouncedSearch(selected.filters.search)
+    setStatus(selected.filters.status)
+    setPriority(selected.filters.priority)
+    setCategoryId(selected.filters.categoryId)
+    setUnassignedOnly(selected.filters.unassignedOnly)
+    setOverdueOnly(selected.filters.overdueOnly)
+    setPage(1)
+    setViewNotice(`Loaded “${selected.name}”.`)
+  }
+
+  const deleteSavedView = () => {
+    const next = savedViews.filter((view) => view.id !== savedSelection)
+    setSavedViews(next)
+    setSavedSelection('')
+    try {
+      localStorage.setItem(savedStorageKey, JSON.stringify(next))
+    } catch {
+      // The saved view is already removed from this page.
+    }
+  }
+
+  const copyShareLink = async () => {
+    const params = new URLSearchParams()
+    if (debouncedSearch) params.set('search', debouncedSearch)
+    if (status) params.set('status', status)
+    if (priority) params.set('priority', priority)
+    if (categoryId) params.set('category_id', categoryId)
+    if (unassignedOnly) params.set('unassigned_only', 'true')
+    if (overdueOnly) params.set('overdue_only', 'true')
+    const route = params.size > 0 ? `#/tickets?${params.toString()}` : '#/tickets'
+    const url = `${window.location.origin}${window.location.pathname}${window.location.search}${route}`
+    try {
+      await navigator.clipboard.writeText(url)
+      setViewNotice('Share link copied.')
+    } catch {
+      setViewNotice('Copy is unavailable in this browser. Copy the page address to share this view.')
+    }
+  }
 
   return (
     <div className="stack-lg">
@@ -174,11 +312,65 @@ export function TicketsPage() {
               ))}
             </select>
           </label>
+          {!isEndUser && (
+            <label className="checkbox filter-toggle">
+              <input
+                type="checkbox"
+                checked={unassignedOnly}
+                onChange={(event) => { setUnassignedOnly(event.target.checked); setPage(1) }}
+              />
+              Unassigned only
+            </label>
+          )}
+          <label className="checkbox filter-toggle">
+            <input
+              type="checkbox"
+              checked={overdueOnly}
+              onChange={(event) => { setOverdueOnly(event.target.checked); setPage(1) }}
+            />
+            Overdue only
+          </label>
           {hasFilters && (
-            <button className="btn btn-ghost btn-sm filter-clear" onClick={resetFilters}>
+            <button type="button" className="btn btn-ghost btn-sm filter-clear" onClick={resetFilters}>
               Clear filters
             </button>
           )}
+        </div>
+        <div className="saved-views">
+          <form className="saved-view-form" onSubmit={saveCurrentView}>
+            <label className="field">
+              <span>Save current filters</span>
+              <input
+                value={saveName}
+                onChange={(event) => setSaveName(event.target.value)}
+                maxLength={50}
+                placeholder="e.g. My overdue tickets"
+              />
+            </label>
+            <button className="btn btn-secondary btn-sm" type="submit" disabled={!saveName.trim()}>
+              Save view
+            </button>
+          </form>
+          <div className="saved-view-actions">
+            <label className="field">
+              <span>Saved views</span>
+              <select value={savedSelection} onChange={(event) => loadSavedView(event.target.value)}>
+                <option value="">Choose a saved view…</option>
+                {savedViews.map((view) => (
+                  <option key={view.id} value={view.id}>{view.name}</option>
+                ))}
+              </select>
+            </label>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => void copyShareLink()}>
+              Copy share link
+            </button>
+            {savedSelection && (
+              <button type="button" className="btn btn-ghost btn-sm" onClick={deleteSavedView}>
+                Delete saved view
+              </button>
+            )}
+          </div>
+          <p className="saved-view-notice" aria-live="polite">{viewNotice}</p>
         </div>
       </div>
 
@@ -231,7 +423,18 @@ export function TicketsPage() {
                         </a>
                       </td>
                       <td className="cell-age">{formatAge(ticket.created_at)}</td>
-                      <td className="cell-title">{ticket.title}</td>
+                      <td className="cell-title">
+                        <a
+                          className="table-title-link"
+                          href={`#/tickets/${ticket.id}`}
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            rememberTicket(ticket)
+                          }}
+                        >
+                          {ticket.title}
+                        </a>
+                      </td>
                       <td><StatusBadge status={ticket.status} /></td>
                       <td><PriorityBadge priority={ticket.priority} /></td>
                       <td>{ticket.category_name ?? (ticket.category_id ? categoryName.get(ticket.category_id) : '—') ?? '—'}</td>
