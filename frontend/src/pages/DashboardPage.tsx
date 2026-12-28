@@ -4,7 +4,7 @@ import { api } from '../api'
 import { useAuth } from '../auth'
 import { ArrowRightIcon, ChevronDownIcon, MoreVerticalIcon, RefreshIcon } from '../icons'
 import { rememberTicket } from '../recentViews'
-import type { Page, Ticket, TicketStatus, User } from '../types'
+import type { AgentDashboard, Page, Ticket, TicketStatus, User } from '../types'
 import { ErrorBanner, Spinner, formatAge, initialsOf, labelize, navigate } from '../ui'
 
 const STATUSES: TicketStatus[] = ['open', 'in_progress', 'pending', 'resolved', 'closed']
@@ -352,6 +352,7 @@ interface DashboardData {
   total: number
   counts: Record<TicketStatus, number>
   activeUsers: User[]
+  agentMetrics: AgentDashboard | null
 }
 
 export function DashboardPage() {
@@ -366,6 +367,7 @@ export function DashboardPage() {
     closed: 0,
   })
   const [activeUsers, setActiveUsers] = useState<User[]>([])
+  const [agentMetrics, setAgentMetrics] = useState<AgentDashboard | null>(null)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -430,7 +432,15 @@ export function DashboardPage() {
         users = []
       }
     }
-    return { tickets: pageRes.items, total: pageRes.total, counts, activeUsers: users }
+    let metrics: AgentDashboard | null = null
+    if (user && user.role !== 'end_user') {
+      try {
+        metrics = await api.get<AgentDashboard>('/api/dashboard/agent')
+      } catch {
+        metrics = null
+      }
+    }
+    return { tickets: pageRes.items, total: pageRes.total, counts, activeUsers: users, agentMetrics: metrics }
   }, [user])
 
   const applyData = useCallback((data: DashboardData) => {
@@ -438,6 +448,7 @@ export function DashboardPage() {
     setTotal(data.total)
     setStatusCounts(data.counts)
     setActiveUsers(data.activeUsers)
+    setAgentMetrics(data.agentMetrics)
     setNow(Date.now())
   }, [])
 
@@ -531,6 +542,20 @@ export function DashboardPage() {
     <div className={`dash-stack${compact ? ' compact' : ''}`}>
       <h1 className="sr-only">Dashboard</h1>
       {error && <ErrorBanner message={error} />}
+      {agentMetrics && (
+        <section className="triage-grid" aria-label="Tickets needing attention">
+          <a className="triage-card" href="#/tickets?unassigned_only=true">
+            <span className="triage-count">{agentMetrics.unassigned}</span>
+            <span className="triage-label">Unassigned tickets</span>
+            <span className="triage-hint">Open the queue and assign an owner</span>
+          </a>
+          <a className="triage-card triage-card-alert" href="#/tickets?overdue_only=true">
+            <span className="triage-count">{agentMetrics.overdue}</span>
+            <span className="triage-label">Past SLA deadline</span>
+            <span className="triage-hint">Review active tickets past due</span>
+          </a>
+        </section>
+      )}
       <div className="pill-tabs" role="tablist" aria-label="Ticket views">
         {TAB_ORDER.map((key) => {
           const count = key === 'all' ? total : statusCounts[key]
