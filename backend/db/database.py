@@ -5,9 +5,11 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
 from sqlalchemy.orm import sessionmaker, declarative_base
 
-# Explicitly load .env from the project root (Hush-Ticketing/.env)
+# Explicitly load .env from the project root and backend directory
 ROOT_ENV = Path(__file__).resolve().parents[2] / ".env"
+BACKEND_ENV = Path(__file__).resolve().parents[1] / ".env"
 load_dotenv(dotenv_path=ROOT_ENV)
+load_dotenv(dotenv_path=BACKEND_ENV)
 load_dotenv()  # Also check current directory as fallback
 
 database_url = os.getenv("DATABASE_URL")

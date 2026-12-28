@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useAuth } from '../auth'
-import { BrandMark } from '../icons'
 import { navigate, ErrorBanner } from '../ui'
 
 export function AuthPage({ initialMode }: { initialMode: 'login' | 'register' }) {
@@ -62,10 +61,7 @@ export function AuthPage({ initialMode }: { initialMode: 'login' | 'register' })
     <div className="auth-shell">
       <div className="auth-box">
       <div className="auth-brand">
-        <span className="brand-lockup">
-          <BrandMark size={34} />
-          <span className="brand-name">Hush</span>
-        </span>
+        <img className="brand-logo auth-logo" src="/hush-logo.png" alt="Hush Solutions Ltd." />
         <h1>IT Support Ticketing</h1>
         <p>Report issues, track progress, and resolve faster.</p>
       </div>

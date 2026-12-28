@@ -155,7 +155,7 @@ function WeekChart({ data }: { data: DayStat[] }) {
       ))}
       <polyline
         fill="none"
-        stroke="#f58220"
+        stroke="#2f7b32"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -163,17 +163,17 @@ function WeekChart({ data }: { data: DayStat[] }) {
       />
       <polyline
         fill="none"
-        stroke="#2ec4a6"
+        stroke="var(--accent-green)"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
         points={points('closed')}
       />
       {data.map((day, index) => (
-        <circle key={`created-${index}`} cx={x(index)} cy={y(day.created)} r="3.2" fill="#f58220" />
+        <circle key={`created-${index}`} cx={x(index)} cy={y(day.created)} r="3.2" fill="#2f7b32" />
       ))}
       {data.map((day, index) => (
-        <circle key={`closed-${index}`} cx={x(index)} cy={y(day.closed)} r="3.2" fill="#2ec4a6" />
+        <circle key={`closed-${index}`} cx={x(index)} cy={y(day.closed)} r="3.2" fill="var(--accent-green)" />
       ))}
     </svg>
   )

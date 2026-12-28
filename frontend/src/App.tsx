@@ -5,7 +5,6 @@ import { AuthProvider, useAuth } from './auth'
 import {
   BarChartIcon,
   BellIcon,
-  BrandMark,
   CheckCircleIcon,
   ChevronDownIcon,
   ChevronUpIcon,
@@ -36,7 +35,7 @@ import { EmptyState, RoleBadge, Spinner, initialsOf, navigate, useHashPath } fro
 const TOOLBAR_KEY = 'hush_toolbar_collapsed'
 
 const VIEW_ITEMS: { key: string; status: TicketStatus; label: string; tone: string; Icon: typeof InboxIcon }[] = [
-  { key: 'open', status: 'open', label: 'Open', tone: 'orange', Icon: InboxIcon },
+  { key: 'open', status: 'open', label: 'Open', tone: 'brand', Icon: InboxIcon },
   { key: 'in_progress', status: 'in_progress', label: 'In Progress', tone: 'blue', Icon: PlayCircleIcon },
   { key: 'pending', status: 'pending', label: 'Pending', tone: 'purple', Icon: ClockIcon },
   { key: 'resolved', status: 'resolved', label: 'Resolved', tone: 'green', Icon: CheckCircleIcon },
@@ -252,8 +251,7 @@ function Shell() {
     <div className="app-shell">
       <header className="topbar">
         <a href="#/" className="topbar-brand">
-          <BrandMark size={24} />
-          <span className="brand-name">Hush</span>
+          <img className="brand-logo topbar-logo" src="/hush-logo.png" alt="Hush Solutions Ltd." />
         </a>
         <nav className="topbar-nav" aria-label="Primary">
           {navItems.map((item) => (
